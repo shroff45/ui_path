@@ -241,6 +241,78 @@ All 10 active test cases pass. 1 skipped (BPMN-side timer). Full execution log a
 | 🟡 Human Review | 4 | 50% |
 | 🔴 Escalate | 2 | 25% |
 
+### Test Execution Output
+
+```
+======================================================================
+  FULL PIPELINE TEST — 11 Cases (End-to-End)
+======================================================================
+
+  ✅ TEST 1: Happy path, low risk — PASSED (route: auto_approve)
+  ✅ TEST 2: High risk, sanctions — PASSED (route: escalate)
+  ✅ TEST 3: API total failure — PASSED (Error handled: Primary LLM provider error: 503)
+  ✅ TEST 4: Partial data state — PASSED (route: human_review)
+  ✅ TEST 5: Low risk score (boundary) — PASSED (route: auto_approve)
+  ⏭️  TEST 6: Timer expiration — SKIPPED (BPMN-side)
+  ✅ TEST 7: Conflicting data — PASSED (route: human_review)
+  ✅ TEST 8: Hallucinated vendor — PASSED (route: human_review)
+  ✅ TEST 9: Predictive multiplicity — PASSED (route: human_review)
+  ✅ TEST 10: DMN priority override — PASSED (route: escalate)
+  ✅ TEST 11: Primary LLM provider outage — PASSED (Error handled: Primary LLM provider error: 500)
+
+──────────────────────────────────────────────────────────────────────
+  AUDIT TRAIL: 8 entries written
+  ✅ All 8 audit entries valid and immutable
+
+======================================================================
+  SUMMARY: 10 PASSED | 0 FAILED | 1 SKIPPED
+======================================================================
+```
+
+### Live API Integration
+
+Verified against the real OpenCorporates API (free tier, no key required):
+
+```
+  LIVE OPENCORPORATES INTEGRATION TEST
+  API: https://api.opencorporates.com (Free Tier)
+
+  🔍 Searching: Siemens
+     ✅ FOUND
+     Name: Siemens AG
+     Jurisdiction: de
+     Status: Active
+     Incorporated: 1966-01-01
+
+  🔍 Searching: Tesla
+     ✅ FOUND
+     Name: Tesla, Inc.
+     Jurisdiction: us_de
+     Status: Active
+
+  🔍 Searching: Samsung
+     ✅ FOUND
+     Name: Samsung Electronics Co., Ltd.
+     Jurisdiction: kr
+     Status: Active
+
+  🔍 Searching: Deutsche Bank
+     ✅ FOUND
+     Name: Deutsche Bank AG
+     Jurisdiction: de
+     Status: Active
+
+  🔍 Searching: ASDFGHJKL FAKE COMPANY
+     ❌ NOT FOUND (would trigger new_entity_no_history)
+
+  RESULTS: 4 found | 1 not found | 0 errors
+```
+
+Run it yourself:
+```bash
+python live_test_opencorporates.py
+```
+
 ### Audit Trail Integrity
 
 Every test run produces 8 immutable audit entries. Each entry contains:
