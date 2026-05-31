@@ -52,30 +52,32 @@ The system does not just automate — it **verifies adversarially**, **routes de
 
 ## Architecture
 
-```
-┌─────────────┐     ┌──────────────────┐     ┌──────────────────┐     ┌──────────┐
-│  Vendor Name │────▶│  Agent 1 (Yang)  │────▶│  Slimming Func   │────▶│ Agent 2  │
-│  Submitted   │     │  GPT-4o          │     │  (Field Isolation)│     │ (Yin)    │
-└─────────────┘     │  LangChain ReAct │     └──────────────────┘     │ Claude   │
-                    │  High Recall      │                              │ 3.5 Son. │
-                    └────────┬─────────┘                              │ High     │
-                             │                                        │ Precision│
-                             ▼                                        └────┬─────┘
-                    ┌──────────────────┐                                   │
-                    │  DMN Gateway      │◀──────────────────────────────────┘
-                    │  PRIORITY Hit     │        (Auditor verifies flags)
-                    │  9 Rules          │
-                    └────────┬─────────┘
-                             │
-              ┌──────────────┼──────────────┐
-              ▼              ▼              ▼
-        🟢 Auto-Approve  🟡 Human Review  🔴 Escalate
-              │              │              │
-              ▼              ▼              ▼
-        ┌─────────────────────────────────────────┐
-        │      Immutable Audit Trail              │
-        │      (Orchestrator Queue Items)         │
-        └─────────────────────────────────────────┘
+```mermaid
+flowchart TD
+    A["📄 Vendor Name Submitted"] --> B["🔵 Agent 1 — Yang\nGPT-4o · LangChain ReAct\nHigh Recall"]
+    B --> C["✂️ Slimming Function\nField Isolation"]
+    C --> D["🔴 Agent 2 — Yin\nClaude 3.5 Sonnet\nHigh Precision"]
+    B --> E["⚙️ DMN Gateway\nPRIORITY Hit Policy\n9 Rules"]
+    D --> E
+    E --> F{Route?}
+    F -->|Priority 9| G["🟢 Auto-Approve\nScore < 30 · Full Data · No Flags"]
+    F -->|Priority 2-8| H["🟡 Human Review\nUncertainty / Partial Data / Moderate Risk"]
+    F -->|Priority 1| I["🔴 Escalate\nRed Flags Present"]
+    G --> J["📝 Immutable Audit Trail\nOrchestrator Queue Items"]
+    H --> K["👤 Action Center\nScaffolded Cognitive Friction"]
+    I --> K
+    K --> J
+
+    style A fill:#1a1d24,stroke:#3b82f6,color:#f3f4f6
+    style B fill:#1e3a5f,stroke:#3b82f6,color:#f3f4f6
+    style C fill:#1a1d24,stroke:#f59e0b,color:#f3f4f6
+    style D fill:#3a1e1e,stroke:#ef4444,color:#f3f4f6
+    style E fill:#1a1d24,stroke:#8b5cf6,color:#f3f4f6
+    style G fill:#0f2922,stroke:#10b981,color:#f3f4f6
+    style H fill:#2a2510,stroke:#f59e0b,color:#f3f4f6
+    style I fill:#3a1e1e,stroke:#ef4444,color:#f3f4f6
+    style J fill:#1a1d24,stroke:#6b7280,color:#f3f4f6
+    style K fill:#1e2a3a,stroke:#3b82f6,color:#f3f4f6
 ```
 
 ### Flow Summary
@@ -224,6 +226,31 @@ curl http://localhost:8000/assess_vendor/ClearPath%20Logistics
 | 11 | LLM provider outage | GPT-4o returns 5xx | Fallback → Normal | Art. 15 robustness |
 
 **Results: 10/10 passing, 1 skipped (BPMN-side timer test).**
+
+---
+
+## Results
+
+All 10 active test cases pass. 1 skipped (BPMN-side timer). Full execution log and sample audit trail entries available in [`results/`](results/).
+
+### Routing Distribution
+
+| Route | Count | Percentage |
+|---|---|---|
+| 🟢 Auto-Approve | 2 | 25% |
+| 🟡 Human Review | 4 | 50% |
+| 🔴 Escalate | 2 | 25% |
+
+### Audit Trail Integrity
+
+Every test run produces 8 immutable audit entries. Each entry contains:
+- Timestamp (UTC ISO 8601)
+- Vendor name + headquarters country
+- Risk score + red flags + data completeness
+- AI recommendation vs. actual route
+- Agent models used
+
+See [`results/sample_audit_trail.jsonl`](results/sample_audit_trail.jsonl) for a complete example.
 
 ---
 
